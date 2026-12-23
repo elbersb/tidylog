@@ -106,12 +106,12 @@ b <- filter(mtcars, mpg > 100)
 #> filter: removed all rows (100%)
 c <- filter(mtcars, mpg > 0)
 #> filter: no rows removed
-d <- filter_at(mtcars, vars(starts_with("d")), any_vars((. %% 2) == 0))
-#> filter_at: removed 19 rows (59%), 13 rows remaining
+d <- filter(mtcars, if_any(starts_with("d"), ~ .x %% 2 == 0))
+#> filter: removed 19 rows (59%), 13 rows remaining
 e <- distinct(mtcars)
 #> distinct: no rows removed
-f <- distinct_at(mtcars, vars(vs:carb))
-#> distinct_at: removed 18 rows (56%), 14 rows remaining
+f <- distinct(mtcars, pick(vs:carb))
+#> distinct: removed 18 rows (56%), 14 rows remaining
 g <- top_n(mtcars, 2, am)
 #> top_n: removed 19 rows (59%), 13 rows remaining
 i <- sample_frac(mtcars, 0.5)
@@ -132,9 +132,9 @@ b <- mutate(mtcars, new_var = runif(n()))
 #> mutate: new variable 'new_var' (double) with 32 unique values and 0% NA
 c <- mutate(mtcars, new_var = NA)
 #> mutate: new variable 'new_var' (logical) with one unique value and 100% NA
-d <- mutate_at(mtcars, vars(mpg, gear, drat), round)
-#> mutate_at: changed 28 values (88%) of 'mpg' (0 new NAs)
-#>            changed 31 values (97%) of 'drat' (0 new NAs)
+d <- mutate(mtcars, across(c(mpg, gear, drat), round))
+#> mutate: changed 28 values (88%) of 'mpg' (0 new NAs)
+#>         changed 31 values (97%) of 'drat' (0 new NAs)
 e <- mutate(mtcars, am_factor = as.factor(am))
 #> mutate: new variable 'am_factor' (factor) with 2 unique values and 0% NA
 f <- mutate(mtcars, am = as.ordered(am))
@@ -213,8 +213,8 @@ other tidylog functions (especially with large datasets).
 ``` r
 a <- select(mtcars, mpg, wt)
 #> select: dropped 9 variables (cyl, disp, hp, drat, qsec, …)
-b <- select_if(mtcars, is.character)
-#> select_if: dropped all variables
+b <- select(mtcars, where(is.character))
+#> select: dropped all variables
 c <- relocate(mtcars, hp)
 #> relocate: columns reordered (hp, mpg, cyl, disp, drat, …)
 d <- select(mtcars, a = wt, b = mpg)
@@ -237,9 +237,9 @@ a <- mtcars |>
 
 b <- iris |>
     group_by(Species) |>
-    summarize_all(list(min, max))
+    summarize(across(everything(), list(min, max)))
 #> group_by: one grouping variable (Species)
-#> summarize_all: now 3 rows and 9 columns, ungrouped
+#> summarize: now 3 rows and 9 columns, ungrouped
 ```
 
 ### tally, count, add_tally, add_count

@@ -86,9 +86,9 @@ Tidylog will add a small overhead to each function call. This can be relevant fo
 a <- filter(mtcars, mpg > 20)
 b <- filter(mtcars, mpg > 100)
 c <- filter(mtcars, mpg > 0)
-d <- filter_at(mtcars, vars(starts_with("d")), any_vars((. %% 2) == 0))
+d <- filter(mtcars, if_any(starts_with("d"), ~ .x %% 2 == 0))
 e <- distinct(mtcars)
-f <- distinct_at(mtcars, vars(vs:carb))
+f <- distinct(mtcars, pick(vs:carb))
 g <- top_n(mtcars, 2, am)
 i <- sample_frac(mtcars, 0.5)
 
@@ -102,7 +102,7 @@ k <- drop_na(airquality, Ozone)
 a <- mutate(mtcars, new_var = 1)
 b <- mutate(mtcars, new_var = runif(n()))
 c <- mutate(mtcars, new_var = NA)
-d <- mutate_at(mtcars, vars(mpg, gear, drat), round)
+d <- mutate(mtcars, across(c(mpg, gear, drat), round))
 e <- mutate(mtcars, am_factor = as.factor(am))
 f <- mutate(mtcars, am = as.ordered(am))
 g <- mutate(mtcars, am = ifelse(am == 1, NA, am))
@@ -144,7 +144,7 @@ the overhead will be larger than for the other tidylog functions (especially wit
 
 ```{r}
 a <- select(mtcars, mpg, wt)
-b <- select_if(mtcars, is.character)
+b <- select(mtcars, where(is.character))
 c <- relocate(mtcars, hp)
 d <- select(mtcars, a = wt, b = mpg)
 
@@ -161,7 +161,7 @@ a <- mtcars |>
 
 b <- iris |>
     group_by(Species) |>
-    summarize_all(list(min, max))
+    summarize(across(everything(), list(min, max)))
 ```
 
 ### tally, count, add_tally, add_count

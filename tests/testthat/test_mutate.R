@@ -51,6 +51,12 @@ test_that("mutate", {
     iris2 <- dplyr::mutate(iris, date = "2016-01-01")
     f <- function() tidylog::mutate(iris2, date = as.Date(date))
     expect_message(f(), "from character to Date.*0 new NA")
+
+    # across
+    expect_message({
+        out <- tidylog::mutate(mtcars, across(c(mpg, gear, drat), round))
+    }, "changed 28 values.*'mpg'")
+    expect_equal(out, dplyr::mutate(mtcars, across(c(mpg, gear, drat), round)))
 })
 
 test_that("missings", {

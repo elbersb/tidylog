@@ -19,6 +19,11 @@ test_that("filter", {
     })
     expect_equal(nrow(out), 2)
 
+    expect_message({
+        out <- tidylog::filter(mtcars, if_any(starts_with("d"), ~ .x %% 2 == 0))
+    }, "removed 19 rows")
+    expect_equal(out, dplyr::filter(mtcars, if_any(starts_with("d"), ~ .x %% 2 == 0)))
+
     expect_silent({
         out <- dplyr::filter(mtcars, mpg == 21)
     })
@@ -58,6 +63,11 @@ test_that("distinct", {
         out <- tidylog::distinct(mtcars, mpg)
     })
     expect_equal(out, dplyr::distinct(mtcars, mpg))
+
+    expect_message({
+        out <- tidylog::distinct(mtcars, pick(vs:carb))
+    }, "removed 18 rows")
+    expect_equal(out, dplyr::distinct(mtcars, pick(vs:carb)))
 })
 
 test_that("top_n, top_frac", {
