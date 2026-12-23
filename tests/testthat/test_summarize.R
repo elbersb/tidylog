@@ -20,6 +20,18 @@ test_that("summarize", {
     })
     expect_equal(nrow(out), 9)
 
+    expect_message({
+        out <- iris %>%
+            tidylog::group_by(Species) %>%
+            tidylog::summarize(across(everything(), list(min, max)))
+    }, "3 rows and 9 columns, ungrouped")
+    expect_equal(
+        out,
+        iris %>%
+            dplyr::group_by(Species) %>%
+            dplyr::summarize(across(everything(), list(min, max)))
+    )
+
     expect_silent({
         out <- dplyr::summarise(mtcars)
     })

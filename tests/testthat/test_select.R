@@ -23,6 +23,11 @@ test_that("select", {
     expect_message(out <- f(), "dropped all variables")
     expect_equal(out, dplyr::select(mtcars, -everything()))
 
+    # predicate via where()
+    f <- function() tidylog::select(mtcars, where(is.character))
+    expect_message(out <- f(), "dropped all variables")
+    expect_equal(out, dplyr::select(mtcars, where(is.character)))
+
     # renamed
     small_mtcars <- dplyr::select(mtcars, mpg, cyl, hp)
     f <- function() tidylog::select(small_mtcars, a = mpg, b = cyl, c = hp)
